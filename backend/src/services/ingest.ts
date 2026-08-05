@@ -14,12 +14,12 @@ async function ensureDataDir(dataDir: string): Promise<void> {
   try {
     const stats = await fs.stat(dataDir);
     if (!stats.isDirectory()) {
-      throw new Error(`DATA_DIR is not a directory: ${dataDir}`);
+      throw new Error(`DATA_FOLDER is not a directory: ${dataDir}`);
     }
   } catch (error) {
     const err = error as NodeJS.ErrnoException;
     if (err.code === "ENOENT") {
-      throw new Error(`DATA_DIR does not exist: ${dataDir}`);
+      throw new Error(`DATA_FOLDER does not exist: ${dataDir}`);
     }
     throw error;
   }
@@ -135,7 +135,7 @@ function sanitizeDocuments(documents: Document[]): Document[] {
 }
 
 export async function runIngestion(): Promise<IngestResult> {
-  const dataDir = config.dataDir;
+  const dataDir = config.dataFolder;
   await ensureDataDir(dataDir);
 
   const pdfPaths = await scanPdfFiles(dataDir);

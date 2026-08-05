@@ -1,10 +1,12 @@
 import { useEffect, useState } from "react";
 import type { RetrievedChunk } from "../types/api";
+import { ErrorBanner } from "./ErrorBanner";
 import { LoadingState } from "./LoadingState";
 
 interface RetrievedChunksProps {
   chunks: RetrievedChunk[];
   isLoading: boolean;
+  error?: string | null;
 }
 
 function formatScore(score: number | null): string {
@@ -18,7 +20,11 @@ function previewText(content: string, max = 120): string {
   return `${compact.slice(0, max)}…`;
 }
 
-export function RetrievedChunks({ chunks, isLoading }: RetrievedChunksProps) {
+export function RetrievedChunks({
+  chunks,
+  isLoading,
+  error = null,
+}: RetrievedChunksProps) {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
 
   useEffect(() => {
@@ -72,6 +78,8 @@ export function RetrievedChunks({ chunks, isLoading }: RetrievedChunksProps) {
           </span>
         </div>
       </header>
+
+      <ErrorBanner title="Retrieval error" message={error} />
 
       <div className="min-h-0 flex-1 space-y-2 overflow-auto pr-1 sm:space-y-3">
         {isLoading && (

@@ -100,6 +100,11 @@ function App() {
             systemStatus={statusQuery.data}
             statusLoading={statusQuery.isFetching}
             statusError={statusQuery.isError}
+            statusErrorMessage={
+              statusQuery.isError
+                ? getErrorMessage(statusQuery.error)
+                : null
+            }
             onRefresh={refreshStatus}
             onIngest={() => ingestMutation.mutate()}
             actionsDisabled={busy}
@@ -132,10 +137,16 @@ function App() {
           <RetrievedChunks
             chunks={queryResult?.chunks ?? []}
             isLoading={queryLoading}
+            error={
+              askMutation.isError ? getErrorMessage(askMutation.error) : null
+            }
           />
           <PromptViewer
             prompt={queryResult?.prompt ?? ""}
             isLoading={queryLoading}
+            error={
+              askMutation.isError ? getErrorMessage(askMutation.error) : null
+            }
           />
         </aside>
       </div>

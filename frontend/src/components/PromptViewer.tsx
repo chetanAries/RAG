@@ -1,13 +1,20 @@
 import { useEffect, useState } from "react";
+import { ErrorBanner } from "./ErrorBanner";
 import { LoadingState } from "./LoadingState";
 
 interface PromptViewerProps {
   prompt: string;
   isLoading: boolean;
+  error?: string | null;
 }
 
-export function PromptViewer({ prompt, isLoading }: PromptViewerProps) {
+export function PromptViewer({
+  prompt,
+  isLoading,
+  error = null,
+}: PromptViewerProps) {
   const [copied, setCopied] = useState(false);
+  const [copyError, setCopyError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!copied) return;
@@ -20,8 +27,10 @@ export function PromptViewer({ prompt, isLoading }: PromptViewerProps) {
     try {
       await navigator.clipboard.writeText(prompt);
       setCopied(true);
+      setCopyError(null);
     } catch {
       setCopied(false);
+      setCopyError("Could not copy prompt to the clipboard.");
     }
   }
 
@@ -43,6 +52,8 @@ export function PromptViewer({ prompt, isLoading }: PromptViewerProps) {
           </button>
         </div>
       </header>
+
+      <ErrorBanner title="Prompt error" message={error || copyError} />
 
       <div className="min-h-0 flex-1 overflow-auto rounded-xl border border-line bg-prompt p-3.5">
         {prompt ? (

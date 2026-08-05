@@ -15,14 +15,11 @@ export class ApiError extends Error {
   }
 }
 
-/** Empty string keeps relative `/api/*` paths (Vite proxy / same-origin). */
-const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
-  /\/$/,
-  ""
-);
+/** Base API URL from env. Empty string keeps relative `/api/*` (Vite proxy). */
+const API_URL = (import.meta.env.VITE_API_URL ?? "").replace(/\/$/, "");
 
 function apiUrl(path: string): string {
-  return `${API_BASE_URL}${path}`;
+  return `${API_URL}${path}`;
 }
 
 async function parseJson<T>(response: Response): Promise<T> {
@@ -53,7 +50,7 @@ export async function checkHealth(): Promise<{ status: string }> {
     response = await fetch(apiUrl("/api/health"));
   } catch {
     throw new ApiError(
-      "Unable to reach backend. Check VITE_API_BASE_URL and that the API is running."
+      "Unable to reach backend. Set VITE_API_URL or start the API / Vite proxy."
     );
   }
 
@@ -75,7 +72,7 @@ export async function fetchSystemStatus(): Promise<SystemStatus> {
     response = await fetch(apiUrl("/api/status"));
   } catch {
     throw new ApiError(
-      "Unable to reach backend. Check VITE_API_BASE_URL and that the API is running."
+      "Unable to reach backend. Set VITE_API_URL or start the API / Vite proxy."
     );
   }
 

@@ -19,6 +19,7 @@ interface PipelineStatusProps {
   systemStatus: SystemStatus | undefined;
   statusLoading: boolean;
   statusError: boolean;
+  statusErrorMessage?: string | null;
   onRefresh: () => void;
   onIngest: () => void;
   actionsDisabled: boolean;
@@ -56,6 +57,7 @@ export function PipelineStatus({
   systemStatus,
   statusLoading,
   statusError,
+  statusErrorMessage = null,
   onRefresh,
   onIngest,
   actionsDisabled,
@@ -75,6 +77,7 @@ export function PipelineStatus({
         status={systemStatus}
         isLoading={statusLoading}
         isError={statusError}
+        errorMessage={statusErrorMessage}
         backendOnline={apiOnline}
         onRefresh={onRefresh}
       />

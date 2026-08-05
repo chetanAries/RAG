@@ -1,10 +1,12 @@
 import type { ServiceCheck, ServiceState, SystemStatus } from "../types/api";
+import { ErrorBanner } from "./ErrorBanner";
 import { LoadingState } from "./LoadingState";
 
 interface ServiceStatusProps {
   status: SystemStatus | undefined;
   isLoading: boolean;
   isError: boolean;
+  errorMessage?: string | null;
   backendOnline: boolean;
   onRefresh: () => void;
 }
@@ -100,6 +102,7 @@ export function ServiceStatus({
   status,
   isLoading,
   isError,
+  errorMessage,
   backendOnline,
   onRefresh,
 }: ServiceStatusProps) {
@@ -126,21 +129,29 @@ export function ServiceStatus({
         <button
           type="button"
           onClick={onRefresh}
-          className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink transition hover:bg-paper"
+          disabled={isLoading}
+          className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink transition hover:bg-paper disabled:opacity-50"
         >
-          Recheck
+          {isLoading ? "Checking…" : "Recheck"}
         </button>
       </div>
 
-      {isLoading && !status && backendOnline ? (
-        <LoadingState label="Checking services…" />
-      ) : (
-        <ul className="space-y-2">
+      {isLoading && (
+        <LoadingState label="Checking required services…" />
+      )}
+
+      {isLoading && !status && backendOnline ? null : (
+        <ul className={`space-y-2 ${isLoading ? "opacity-60" : ""}`}>
           {display.services.map((service) => (
             <ServiceRow key={service.id} service={service} />
           ))}
         </ul>
       )}
+
+      <ErrorBanner
+        title="Status check error"
+        message={isError ? errorMessage ?? "Unable to load service status." : null}
+      />
 
       {blocked.length > 0 && (
         <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-warn dark:border-warn/30 dark:bg-warn/10">

@@ -26,7 +26,7 @@ services:
       HOST: ${HOST:-0.0.0.0}
       PORT: ${PORT:-3001}
       CORS_ORIGIN: ${CORS_ORIGIN:-*}
-      DATA_DIR: ${DATA_DIR:-/data}
+      DATA_FOLDER: ${DATA_FOLDER:-/data}
       CHROMA_URL: ${CHROMA_URL:-http://chroma:8000}
       CHROMA_COLLECTION: ${CHROMA_COLLECTION:-rag-explorer}
       NOMIC_API_KEY: ${NOMIC_API_KEY:-}
@@ -36,6 +36,7 @@ services:
       CHUNK_SIZE: ${CHUNK_SIZE:-1000}
       CHUNK_OVERLAP: ${CHUNK_OVERLAP:-200}
       QUERY_TOP_K: ${QUERY_TOP_K:-4}
+      AUTO_INGEST_ON_STARTUP: ${AUTO_INGEST_ON_STARTUP:-true}
     volumes:
       - type: bind
         source: ${HOST_DATA_DIR:-./RAG DATA}
@@ -48,7 +49,7 @@ services:
       interval: 30s
       timeout: 5s
       retries: 3
-      start_period: 25s
+      start_period: 40s
 
 volumes:
   chroma_data:

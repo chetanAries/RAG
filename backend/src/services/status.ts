@@ -1,31 +1,19 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { config } from "../config/env.js";
+import { isChromaReachable } from "./chroma.js";
 import type { ServiceCheck, SystemStatus } from "../types/status.js";
 
 async function checkChroma(): Promise<ServiceCheck> {
-  const base = config.chromaUrl.replace(/\/$/, "");
-  const endpoints = [`${base}/api/v2/heartbeat`, `${base}/api/v1/heartbeat`];
-
-  for (const url of endpoints) {
-    try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 2500);
-      const response = await fetch(url, { signal: controller.signal });
-      clearTimeout(timeout);
-
-      if (response.ok) {
-        return {
-          id: "chroma",
-          name: "ChromaDB",
-          required: true,
-          state: "ok",
-          detail: `Reachable at ${config.chromaUrl}`,
-        };
-      }
-    } catch {
-      // try next endpoint
-    }
+  const reachable = await isChromaReachable();
+  if (reachable) {
+    return {
+      id: "chroma",
+      name: "ChromaDB",
+      required: true,
+      state: "ok",
+      detail: `Reachable at ${config.chromaUrl}`,
+    };
   }
 
   return {
@@ -40,27 +28,27 @@ async function checkChroma(): Promise<ServiceCheck> {
 
 async function checkDataDir(): Promise<ServiceCheck> {
   try {
-    const stats = await fs.stat(config.dataDir);
+    const stats = await fs.stat(config.dataFolder);
     if (!stats.isDirectory()) {
       return {
         id: "data",
         name: "Data folder",
         required: true,
         state: "missing",
-        detail: `Path is not a directory: ${config.dataDir}`,
-        hint: "Set DATA_DIR or create the RAG DATA folder.",
+        detail: `Path is not a directory: ${config.dataFolder}`,
+        hint: "Set DATA_FOLDER or create the RAG DATA folder.",
       };
     }
 
-    const pdfCount = await countPdfs(config.dataDir);
+    const pdfCount = await countPdfs(config.dataFolder);
     if (pdfCount === 0) {
       return {
         id: "data",
         name: "Data folder",
         required: true,
         state: "warning",
-        detail: `Folder found, but no PDFs yet (${config.dataDir})`,
-        hint: "Add .pdf files into the RAG DATA folder before ingest.",
+        detail: `Folder found, but no PDFs yet (${config.dataFolder})`,
+        hint: "Add .pdf files into the data folder before ingest.",
       };
     }
 
@@ -69,7 +57,7 @@ async function checkDataDir(): Promise<ServiceCheck> {
       name: "Data folder",
       required: true,
       state: "ok",
-      detail: `${pdfCount} PDF file${pdfCount === 1 ? "" : "s"} in ${config.dataDir}`,
+      detail: `${pdfCount} PDF file${pdfCount === 1 ? "" : "s"} in ${config.dataFolder}`,
     };
   } catch {
     return {
@@ -77,8 +65,8 @@ async function checkDataDir(): Promise<ServiceCheck> {
       name: "Data folder",
       required: true,
       state: "missing",
-      detail: `Folder not found: ${config.dataDir}`,
-      hint: "Create the RAG DATA folder and add PDFs.",
+      detail: `Folder not found: ${config.dataFolder}`,
+      hint: "Create the data folder and add PDFs. Set DATA_FOLDER if needed.",
     };
   }
 }

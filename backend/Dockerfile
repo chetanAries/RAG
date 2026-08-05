@@ -26,7 +26,8 @@ WORKDIR /app
 ENV NODE_ENV=production \
     HOST=0.0.0.0 \
     PORT=3001 \
-    DATA_DIR=/data
+    DATA_FOLDER=/data \
+    AUTO_INGEST_ON_STARTUP=true
 
 RUN apt-get update \
   && apt-get install -y --no-install-recommends curl \
