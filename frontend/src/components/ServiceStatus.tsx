@@ -35,8 +35,8 @@ function offlineFallback(): SystemStatus {
         name: "Express API",
         required: true,
         state: "down",
-        detail: "Backend is not reachable on port 3001",
-        hint: "Run: npm run dev:backend",
+        detail: "Backend is not reachable",
+        hint: "Start the API (npm run dev:backend or docker compose up backend).",
       },
       {
         id: "chroma",
@@ -44,7 +44,7 @@ function offlineFallback(): SystemStatus {
         required: true,
         state: "unknown",
         detail: "Cannot check while the API is offline",
-        hint: 'Start Chroma: .\\Scripts\\chroma.exe run --path "./chroma_data" --host localhost --port 8000',
+        hint: "Start ChromaDB and set CHROMA_URL on the backend.",
       },
       {
         id: "nomic",

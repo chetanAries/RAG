@@ -1,0 +1,17 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.cursor
+chroma_data
+Lib
+Scripts
+Include
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+coverage
+.vite
+**/Thumbs.db
+.DS_Store

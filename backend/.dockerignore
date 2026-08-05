@@ -1,0 +1,25 @@
+node_modules
+**/node_modules
+**/dist
+.git
+.gitignore
+.cursor
+chroma_data
+RAG DATA
+"RAG DATA"
+Lib
+Scripts
+Include
+**/.env
+**/.env.*
+!**/.env.example
+*.log
+coverage
+.vite
+frontend/src
+frontend/public
+frontend/index.html
+frontend/vite.config.ts
+frontend/tsconfig*.json
+**/README.md
+docker-compose*.yml

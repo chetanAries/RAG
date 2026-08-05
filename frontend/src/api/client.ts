@@ -15,6 +15,16 @@ export class ApiError extends Error {
   }
 }
 
+/** Empty string keeps relative `/api/*` paths (Vite proxy / same-origin). */
+const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "").replace(
+  /\/$/,
+  ""
+);
+
+function apiUrl(path: string): string {
+  return `${API_BASE_URL}${path}`;
+}
+
 async function parseJson<T>(response: Response): Promise<T> {
   let data: unknown;
 
@@ -40,9 +50,11 @@ async function parseJson<T>(response: Response): Promise<T> {
 export async function checkHealth(): Promise<{ status: string }> {
   let response: Response;
   try {
-    response = await fetch("/api/health");
+    response = await fetch(apiUrl("/api/health"));
   } catch {
-    throw new ApiError("Unable to reach backend. Is it running on port 3001?");
+    throw new ApiError(
+      "Unable to reach backend. Check VITE_API_BASE_URL and that the API is running."
+    );
   }
 
   if (!response.ok) {
@@ -60,9 +72,11 @@ export async function checkHealth(): Promise<{ status: string }> {
 export async function fetchSystemStatus(): Promise<SystemStatus> {
   let response: Response;
   try {
-    response = await fetch("/api/status");
+    response = await fetch(apiUrl("/api/status"));
   } catch {
-    throw new ApiError("Unable to reach backend. Is it running on port 3001?");
+    throw new ApiError(
+      "Unable to reach backend. Check VITE_API_BASE_URL and that the API is running."
+    );
   }
 
   if (!response.ok) {
@@ -78,7 +92,7 @@ export async function fetchSystemStatus(): Promise<SystemStatus> {
 export async function runIngest(): Promise<IngestSuccessResponse> {
   let response: Response;
   try {
-    response = await fetch("/api/ingest", { method: "POST" });
+    response = await fetch(apiUrl("/api/ingest"), { method: "POST" });
   } catch {
     throw new ApiError("Unable to reach backend during ingest.");
   }
@@ -88,7 +102,7 @@ export async function runIngest(): Promise<IngestSuccessResponse> {
 export async function runQuery(query: string): Promise<QuerySuccessResponse> {
   let response: Response;
   try {
-    response = await fetch("/api/query", {
+    response = await fetch(apiUrl("/api/query"), {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ query }),

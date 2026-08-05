@@ -34,7 +34,7 @@ async function checkChroma(): Promise<ServiceCheck> {
     required: true,
     state: "down",
     detail: `Not reachable at ${config.chromaUrl}`,
-    hint: 'Start with: .\\Scripts\\chroma.exe run --path "./chroma_data" --host localhost --port 8000',
+    hint: `Start ChromaDB and ensure CHROMA_URL points to it (current: ${config.chromaUrl}).`,
   };
 }
 

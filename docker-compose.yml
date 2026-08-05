@@ -1,0 +1,54 @@
+services:
+  chroma:
+    image: chromadb/chroma:0.6.3
+    container_name: rag-chroma
+    restart: unless-stopped
+    ports:
+      - "${CHROMA_HOST_PORT:-8000}:8000"
+    volumes:
+      - chroma_data:/chroma/chroma
+    environment:
+      ANONYMIZED_TELEMETRY: "false"
+      IS_PERSISTENT: "TRUE"
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: rag-backend
+    restart: unless-stopped
+    ports:
+      - "${BACKEND_HOST_PORT:-3001}:3001"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      HOST: ${HOST:-0.0.0.0}
+      PORT: ${PORT:-3001}
+      CORS_ORIGIN: ${CORS_ORIGIN:-*}
+      DATA_DIR: ${DATA_DIR:-/data}
+      CHROMA_URL: ${CHROMA_URL:-http://chroma:8000}
+      CHROMA_COLLECTION: ${CHROMA_COLLECTION:-rag-explorer}
+      NOMIC_API_KEY: ${NOMIC_API_KEY:-}
+      NOMIC_MODEL: ${NOMIC_MODEL:-nomic-embed-text-v1.5}
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+      GROQ_MODEL: ${GROQ_MODEL:-llama-3.3-70b-versatile}
+      CHUNK_SIZE: ${CHUNK_SIZE:-1000}
+      CHUNK_OVERLAP: ${CHUNK_OVERLAP:-200}
+      QUERY_TOP_K: ${QUERY_TOP_K:-4}
+    volumes:
+      - type: bind
+        source: ${HOST_DATA_DIR:-./RAG DATA}
+        target: /data
+        read_only: true
+    depends_on:
+      - chroma
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:3001/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 25s
+
+volumes:
+  chroma_data:
