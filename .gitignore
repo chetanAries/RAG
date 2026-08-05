@@ -1,0 +1,37 @@
+# Dependencies
+node_modules/
+
+# Build outputs
+dist/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Coverage / cache
+coverage/
+.cache/
+.vite/
+
+# Local ChromaDB persistence
+chroma_data/
+Lib/
+Scripts/
+Include/
+pyvenv.cfg
+*.pyc
+__pycache__/

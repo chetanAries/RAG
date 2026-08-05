@@ -1,0 +1,113 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-display: "Fraunces", "Georgia", serif;
+  --font-sans: "Source Sans 3", "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", "Consolas", monospace;
+
+  --color-ink: #1a2332;
+  --color-ink-muted: #5c6b7a;
+  --color-paper: #f3efe6;
+  --color-panel: #fffdf8;
+  --color-line: #d7d0c3;
+  --color-accent: #0f6e56;
+  --color-accent-soft: #d8efe6;
+  --color-warn: #9a5b12;
+  --color-danger: #9b2c2c;
+  --color-prompt: #1a2332;
+  --color-prompt-text: #f3efe6;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+}
+
+html {
+  color-scheme: light;
+}
+
+html.dark {
+  color-scheme: dark;
+  --color-ink: #e8eef4;
+  --color-ink-muted: #9aabbc;
+  --color-paper: #0f161e;
+  --color-panel: #17212b;
+  --color-line: #2c3a48;
+  --color-accent: #3dba96;
+  --color-accent-soft: #1a3a32;
+  --color-warn: #e0a45a;
+  --color-danger: #f07178;
+  --color-prompt: #0b1218;
+  --color-prompt-text: #d7e0ea;
+}
+
+body {
+  margin: 0;
+  color: var(--color-ink);
+  background:
+    radial-gradient(ellipse 80% 50% at 10% -10%, color-mix(in oklab, var(--color-accent) 22%, transparent) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, color-mix(in oklab, var(--color-warn) 14%, transparent) 0%, transparent 50%),
+    var(--color-paper);
+  font-family: var(--font-sans);
+  transition: background-color 200ms ease, color 200ms ease;
+}
+
+@keyframes pipeline-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 45%, transparent);
+  }
+  50% {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@keyframes progress-shine {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-pipeline-pulse {
+  animation: pipeline-pulse 1.4s ease-in-out infinite;
+}
+
+.animate-progress-shine {
+  background-size: 200% 100%;
+  animation: progress-shine 1.4s linear infinite;
+}
+
+.progress-bar-active {
+  background-image: linear-gradient(
+    90deg,
+    var(--color-accent) 0%,
+    color-mix(in oklab, var(--color-accent) 65%, white) 45%,
+    var(--color-accent) 100%
+  );
+  background-size: 200% 100%;
+  animation: progress-shine 1.4s linear infinite;
+}
+
+.animate-fade-up {
+  animation: fade-up 280ms ease-out both;
+}
