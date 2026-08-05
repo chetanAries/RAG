@@ -1,5 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { checkHealth, runIngest, runQuery } from "./client";
+import {
+  checkHealth,
+  fetchSystemStatus,
+  runIngest,
+  runQuery,
+} from "./client";
 import { queryKeys } from "./queryClient";
 
 export function useHealthQuery() {
@@ -10,6 +15,15 @@ export function useHealthQuery() {
   });
 }
 
+export function useSystemStatusQuery() {
+  return useQuery({
+    queryKey: queryKeys.status,
+    queryFn: fetchSystemStatus,
+    refetchInterval: 10_000,
+    retry: 1,
+  });
+}
+
 export function useIngestMutation() {
   const queryClient = useQueryClient();
 
@@ -17,6 +31,7 @@ export function useIngestMutation() {
     mutationFn: runIngest,
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.health });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.status });
     },
   });
 }

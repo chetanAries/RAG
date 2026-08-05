@@ -27,3 +27,20 @@ export interface ApiErrorResponse {
   success: false;
   message: string;
 }
+
+export type ServiceState = "ok" | "down" | "missing" | "warning" | "unknown";
+
+export interface ServiceCheck {
+  id: string;
+  name: string;
+  required: boolean;
+  state: ServiceState;
+  detail: string;
+  hint?: string;
+}
+
+export interface SystemStatus {
+  checkedAt: string;
+  overall: "ready" | "degraded" | "down";
+  services: ServiceCheck[];
+}

@@ -4,6 +4,7 @@ import {
   useAskMutation,
   useHealthQuery,
   useIngestMutation,
+  useSystemStatusQuery,
 } from "./api/hooks";
 import { PipelineStatus } from "./components/PipelineStatus";
 import { PromptViewer } from "./components/PromptViewer";
@@ -18,13 +19,18 @@ function App() {
   const { theme, toggleTheme } = useTheme();
 
   const healthQuery = useHealthQuery();
+  const statusQuery = useSystemStatusQuery();
   const ingestMutation = useIngestMutation();
   const askMutation = useAskMutation();
 
   const apiOnline = healthQuery.isSuccess;
   const queryLoading = askMutation.isPending;
   const ingestLoading = ingestMutation.isPending;
-  const busy = healthQuery.isFetching || ingestLoading || queryLoading;
+  const busy =
+    healthQuery.isFetching ||
+    statusQuery.isFetching ||
+    ingestLoading ||
+    queryLoading;
 
   const ingestProgress = useSimulatedProgress({
     active: ingestLoading,
@@ -49,6 +55,11 @@ function App() {
             : "ready";
 
   const queryResult = askMutation.data;
+
+  function refreshStatus() {
+    void healthQuery.refetch();
+    void statusQuery.refetch();
+  }
 
   return (
     <div className="min-h-screen px-3 py-4 sm:px-4 sm:py-5 md:px-6 lg:px-8">
@@ -86,7 +97,10 @@ function App() {
                 ? getErrorMessage(ingestMutation.error)
                 : null
             }
-            onRefresh={() => void healthQuery.refetch()}
+            systemStatus={statusQuery.data}
+            statusLoading={statusQuery.isFetching}
+            statusError={statusQuery.isError}
+            onRefresh={refreshStatus}
             onIngest={() => ingestMutation.mutate()}
             actionsDisabled={busy}
           />

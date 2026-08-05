@@ -2,6 +2,7 @@ import type {
   ApiErrorResponse,
   IngestSuccessResponse,
   QuerySuccessResponse,
+  SystemStatus,
 } from "../types/api";
 
 export class ApiError extends Error {
@@ -54,6 +55,24 @@ export async function checkHealth(): Promise<{ status: string }> {
   }
 
   return { status: "ok" };
+}
+
+export async function fetchSystemStatus(): Promise<SystemStatus> {
+  let response: Response;
+  try {
+    response = await fetch("/api/status");
+  } catch {
+    throw new ApiError("Unable to reach backend. Is it running on port 3001?");
+  }
+
+  if (!response.ok) {
+    throw new ApiError(
+      `Status check failed (${response.status}).`,
+      response.status
+    );
+  }
+
+  return (await response.json()) as SystemStatus;
 }
 
 export async function runIngest(): Promise<IngestSuccessResponse> {

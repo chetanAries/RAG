@@ -1,9 +1,10 @@
-import type { IngestSuccessResponse } from "../types/api";
+import type { IngestSuccessResponse, SystemStatus } from "../types/api";
 import type { PipelinePhase } from "../types/pipeline";
 import { AnimatedPipeline } from "./AnimatedPipeline";
 import { ErrorBanner } from "./ErrorBanner";
 import { LoadingState } from "./LoadingState";
 import { ProgressBar } from "./ProgressBar";
+import { ServiceStatus } from "./ServiceStatus";
 
 interface PipelineStatusProps {
   phase: PipelinePhase;
@@ -15,6 +16,9 @@ interface PipelineStatusProps {
   lastIngest: IngestSuccessResponse | null;
   healthError: string | null;
   ingestError: string | null;
+  systemStatus: SystemStatus | undefined;
+  statusLoading: boolean;
+  statusError: boolean;
   onRefresh: () => void;
   onIngest: () => void;
   actionsDisabled: boolean;
@@ -49,6 +53,9 @@ export function PipelineStatus({
   lastIngest,
   healthError,
   ingestError,
+  systemStatus,
+  statusLoading,
+  statusError,
   onRefresh,
   onIngest,
   actionsDisabled,
@@ -63,6 +70,14 @@ export function PipelineStatus({
           Pipeline status
         </h2>
       </header>
+
+      <ServiceStatus
+        status={systemStatus}
+        isLoading={statusLoading}
+        isError={statusError}
+        backendOnline={apiOnline}
+        onRefresh={onRefresh}
+      />
 
       <div className="space-y-3 rounded-xl border border-line bg-panel p-4 shadow-[0_1px_0_rgba(26,35,50,0.04)] dark:shadow-none">
         <div className="flex items-center justify-between gap-3">
@@ -92,7 +107,7 @@ export function PipelineStatus({
           disabled={actionsDisabled}
           className="flex-1 rounded-lg border border-line bg-panel px-3 py-2 text-sm font-semibold text-ink transition hover:bg-paper disabled:cursor-not-allowed disabled:opacity-50"
         >
-          {healthLoading ? "Refreshing…" : "Refresh"}
+          {healthLoading || statusLoading ? "Refreshing…" : "Refresh"}
         </button>
         <button
           type="button"
